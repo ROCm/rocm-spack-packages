@@ -208,7 +208,7 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
         placement="llvm/projects/spirv-llvm-translator",
         git="https://github.com/ROCm/SPIRV-LLVM-Translator/",
         branch="main",
-        commit="ff3483afbc6ff3e200c4d51e51c501186d6b1d18",
+        commit="441625baeda737491ffb4e09ece4b7f5cc2a2def",
         when="@develop",
     )
     resource(
