@@ -518,9 +518,16 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
                     self.define("RUNTIMES_amdgcn-amd-amdhsa_FLANG_RT_LIBCXX_PROVIDER", "llvm"),
                 ]
             )
+            # compiler-rt's AMDGPU cache file was renamed from GPU.cmake to
+            # AMDGPU.cmake upstream; support both names depending on the LLVM
+            # commit/version being built.
             compiler_rt_cache = os.path.join(
-                self.stage.source_path, "compiler-rt/cmake/caches/GPU.cmake"
+                self.stage.source_path, "compiler-rt/cmake/caches/AMDGPU.cmake"
             )
+            if not os.path.isfile(compiler_rt_cache):
+                compiler_rt_cache = os.path.join(
+                    self.stage.source_path, "compiler-rt/cmake/caches/GPU.cmake"
+                )
             libcxx_cache = os.path.join(self.stage.source_path, "libcxx/cmake/caches/AMDGPU.cmake")
             if os.path.isfile(compiler_rt_cache) and os.path.isfile(libcxx_cache):
                 args.append(
