@@ -50,7 +50,7 @@ class RocprofilerSdk(ROCmLibrary, CMakePackage):
     version(
         "develop",
         branch="develop",
-        commit="37d5e5dd56289f1c0cffb54cabb909f18deba0c5",
+        commit="8fb40e82c45eb11067a0b38a483084fe72c0e64a",
         submodules=submodules,
     )
     version(
