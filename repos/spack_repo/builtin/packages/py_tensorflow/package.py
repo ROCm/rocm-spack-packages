@@ -49,7 +49,7 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         "2.22.0-rocm-enhanced",
         git="https://github.com/ROCm/tensorflow-upstream.git",
         branch="r2.22-rocm-enhanced",
-        commit="2f92135d10db4fcac0d372279ba2a96ee1dfd8f1",
+        commit="86ea0b254e3cb1d9fc8c4238222faa81e8eefcbb",
     )
     version("2.22.0", sha256="9e46fa040ad7f960555679515b189ba2b342fd4c96517c952eee490b0eb52a91")
     version(
