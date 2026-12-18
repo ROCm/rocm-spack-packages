@@ -31,7 +31,6 @@ class Antlr(AutotoolsPackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
-    depends_on("findutils", type="build")
 
     extends("python", when="+python")
     depends_on("java", type=("build", "run"), when="+java")

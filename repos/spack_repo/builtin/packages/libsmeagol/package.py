@@ -13,7 +13,7 @@ class Libsmeagol(MakefilePackage):
     homepage = "https://github.com/StefanoSanvitoGroup/libsmeagol"
     git = "https://github.com/StefanoSanvitoGroup/libsmeagol.git"
 
-    maintainers("RMeli", "mkrack")
+    maintainers("RMeli")
 
     license("GPL-2.0-or-later", checked_by="RMeli")
 
@@ -42,17 +42,15 @@ class Libsmeagol(MakefilePackage):
     def build_targets(self):
         spec = self.spec
 
-        # No -march=native / -xHost: the Spack compiler wrapper injects the flags for the
-        # concretized target, and GCC rejects -march=native on Apple silicon (apple-m1).
         if spec.satisfies("%gcc"):
             fcflags = (
-                "-DMPI -fopenmp -O3 -g -std=gnu -fallow-argument-mismatch "
+                "-DMPI -fopenmp -march=native -O3 -g -std=gnu -fallow-argument-mismatch "
                 "-fexternal-blas -fblas-matmul-limit=0 -fno-omit-frame-pointer -funroll-loops"
             )
             fixedform = "-ffixed-form"
             freeform = "-ffree-form -ffree-line-length-none"
         elif spec.satisfies("%intel"):
-            fcflags = "-DMPI -qopenmp -O2 -g -fno-omit-frame-pointer"
+            fcflags = "-DMPI -qopenmp -xHost -O2 -g -fno-moit-frame-pointer"
             fixedform = "-fixed"
             freeform = "-free"
         else:
@@ -66,5 +64,6 @@ class Libsmeagol(MakefilePackage):
         ]
 
     def install(self, spec, prefix):
+        mkdir(prefix.bin)
         install_tree("lib", prefix.lib)
         install_tree("obj", prefix.include)

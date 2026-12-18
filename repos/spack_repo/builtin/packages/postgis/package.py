@@ -41,7 +41,6 @@ class Postgis(AutotoolsPackage):
     depends_on("sfcgal")
     depends_on("pcre")
     depends_on("perl", type=("build", "run"))
-    depends_on("findutils", type="build", when="@3.1:")
     depends_on("protobuf-c")
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:

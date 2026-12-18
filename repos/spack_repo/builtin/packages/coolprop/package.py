@@ -22,7 +22,6 @@ class Coolprop(CMakePackage):
 
     license("MIT")
 
-    version("8.1.0", tag="v8.1.0")
     version("8.0.0", tag="v8.0.0")
     version("develop", branch="master")
 

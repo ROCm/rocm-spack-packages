@@ -13,13 +13,12 @@ spack:
     unify: when_possible
     reuse: false
   definitions:
-    - rust-dev:
-      - py-ruff@0.16.10 build_system=cargo
-      - py-ty@0.0.85 build_system=cargo
     - py-dev:
+      - py-ruff@0.16.10
+      - py-ty@0.0.85
       - py-pytest@9.0.3
     - python:
-      - python@3.11
+      - python@3.10
       - python@3.15+zstd
   specs:
   # spack developer tools
@@ -30,17 +29,19 @@ spack:
   - group: dev-rust
     needs: [rust]
     specs:
-    - $rust-dev
+    - matrix:
+      - - $py-dev
+      - - $^python
     override:
       packages:
         all:
           prefer:
           - rust@1.97.1
-  - group: dev-py
-    specs:
-    - matrix:
-      - - $py-dev
-      - - $^python
+  ci:
+    pipeline-gen:
+    - build-job:
+        variables:
+          CI_GPG_KEY_ROOT: /etc/protected-runner
 
   cdash:
     build-group: Spack Development Tools Darwin

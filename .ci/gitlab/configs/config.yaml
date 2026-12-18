@@ -1,6 +1,4 @@
 config:
-  # The linux-gnu image has no curl.
-  url_fetch_method: urllib
   db_lock_timeout: 120
   shared_linking:
     missing_library_policy: warn

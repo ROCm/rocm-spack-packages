@@ -95,5 +95,11 @@ spack:
     - ninja
     - meson
 
+  ci:
+    pipeline-gen:
+    - build-job:
+        variables:
+          CI_GPG_KEY_ROOT: /etc/protected-runner
+
   cdash:
     build-group: Developer Tools Darwin

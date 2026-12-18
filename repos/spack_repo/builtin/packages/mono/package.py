@@ -28,8 +28,6 @@ class Mono(AutotoolsPackage):
     )
 
     depends_on("cmake", type=("build"))
-    depends_on("findutils", type="build")
-    depends_on("which", type="build")
     depends_on("iconv")
     depends_on("perl", type=("build"))
     depends_on("python", type=("build"))

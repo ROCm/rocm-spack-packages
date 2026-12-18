@@ -45,7 +45,6 @@ reconcretizing. Once that is done, replace this script.
 import argparse
 from typing import Dict, List, Optional, Set, Tuple
 
-import spack.config
 import spack.error
 import spack.fetch_strategy
 import spack.package_base
@@ -192,7 +191,7 @@ def mirror_artifact(
     The stage (and the downloaded file with it) is destroyed on exit either
     way, so disk usage stays bounded to one artifact at a time.
     """
-    with spack.stage.stage_from_config(fetcher, config=spack.config.CONFIG) as stage:
+    with spack.stage.Stage(fetcher) as stage:
         stage.fetch()
         stage.check()
         aws("s3", "cp", stage.archive_file, f"{s3_url}/{path}", "--no-overwrite", "--no-progress")
@@ -233,7 +232,7 @@ def main() -> None:
         try:
             mirror_artifact(path, fetcher, args.upload_to.rstrip("/"), aws)
             uploaded += 1
-        except spack.error.SpackError as e:
+        except Exception as e:
             tty.warn(f"could not mirror {label}: {e}")
             failed += 1
 

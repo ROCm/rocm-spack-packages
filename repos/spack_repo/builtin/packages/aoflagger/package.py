@@ -17,11 +17,7 @@ class Aoflagger(CMakePackage):
 
     license("GPL-3.0-or-later")
 
-    version(
-        "2.10.0",
-        sha256="3ec1188d37101acf2029575ebc09c50b19c158c88a12b55ac5d25a96bd8fc18d",
-        deprecated=True,
-    )
+    version("2.10.0", sha256="3ec1188d37101acf2029575ebc09c50b19c158c88a12b55ac5d25a96bd8fc18d")
 
     depends_on("cxx", type="build")  # generated
 

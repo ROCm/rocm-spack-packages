@@ -26,7 +26,6 @@ class Xfwm4(AutotoolsPackage):
     variant("notification", default=True, description="Build with startup-notification support")
 
     # Base requirements
-    depends_on("c", type="build")
     depends_on("intltool@0.35.0:", type="build")
     with default_args(type=("build", "link", "run")):
         depends_on("libxfce4util")

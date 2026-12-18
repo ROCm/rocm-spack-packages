@@ -21,4 +21,3 @@ class Librtlsdr(CMakePackage):
     depends_on("c", type="build")  # generated
 
     depends_on("libusb")
-    depends_on("pkgconfig", type="build")

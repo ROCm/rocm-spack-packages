@@ -3,8 +3,6 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 
-import shutil
-
 from spack_repo.builtin.build_systems.python import PythonPackage
 
 from spack.package import *
@@ -129,4 +127,3 @@ class PyRay(PythonPackage):
             npm = which("npm", required=True)
             npm("ci")
             npm("run", "build")
-        shutil.rmtree(join_path(self.prefix, "npm-cache"), ignore_errors=True)

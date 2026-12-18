@@ -11,18 +11,13 @@ spack:
   packages:
     all:
       require:
+      - "%gcc"
       - target=neoverse_v2
       target: ["neoverse_v2"]
       providers:
         blas: [openblas]
         mpi: [mpich]
       variants: +mpi
-    c:
-      require: gcc
-    cxx:
-      require: gcc
-    fortran:
-      require: gcc
     binutils:
       variants: +ld +gold +headers +libiberty ~nls
     blas:
@@ -99,7 +94,7 @@ spack:
   - kokkos-fft host_backend=fftw-openmp
   - kokkos-tools
   - lammps
-  - lbann ~pfe  # +pfe: py-protobuf@:4.21 conflicts with %gcc@14:
+  - lbann
   - legion
   - libceed
   - libnrm
@@ -141,6 +136,7 @@ spack:
   - qthreads scheduler=distrib
   - quantum-espresso
   - raja
+  - rempi
   - scr
   - slate ~cuda
   - slepc
@@ -245,6 +241,11 @@ spack:
   # - slepc +cuda cuda_arch=90      # slepc: make[1]: *** internal error: invalid --jobserver-auth string 'fifo:/tmp/GMfifo1313'.
   # - tasmanian +cuda cuda_arch=90  # tasmanian: conflicts with cuda@12
   # - upcxx +cuda cuda_arch=90      # upcxx: needs NVIDIA driver
+
+  ci:
+    pipeline-gen:
+    - build-job:
+        image: ghcr.io/spack/spack/ubuntu22.04-runner-arm64-gcc-11.4:2024.03.01
 
   cdash:
     build-group: E4S ARM Neoverse V2

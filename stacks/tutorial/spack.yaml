@@ -3,8 +3,6 @@ spack:
 
   include:
   - ../../.ci/gitlab/
-  # clang of the linux-gnu image, for the %clang specs
-  - /opt/ci/llvm.yaml
 
   packages:
     all:
@@ -18,7 +16,7 @@ spack:
     specs:
     - gcc@16 build_type=Release +profiled +strip
 
-  - group: tutorial
+  - group: "gcc@15 specs"
     specs:
     - zlib-ng@2.2.4
     - zlib-ng@2.0.7
@@ -39,15 +37,14 @@ spack:
     - macsio@1.1+scr ^scr@2.0.0~fortran ^silo~fortran ^hdf5~fortran
     - julia ^llvm ~clang ~gold ~lldb ~lua ~polly compiler-rt=none libcxx=none libunwind=none targets=x86 ^openblas threads=openmp
     - vim
-    # The image's gcc, not gcc@16 of the compiler group.
     override:
       packages:
         c:
-          prefer: [gcc@14]
+          prefer: [gcc@15]
         cxx:
-          prefer: [gcc@14]
+          prefer: [gcc@15]
         fortran:
-          prefer: [gcc@14]
+          prefer: [gcc@15]
 
   - group: scalapacks
     needs: [compiler]
@@ -74,6 +71,13 @@ spack:
 
   concretizer:
     unify: false
+
+  ci:
+    pipeline-gen:
+    - build-job:
+        image:
+          name: ghcr.io/spack/tutorial-ubuntu-26.04:v2026-06-09
+          entrypoint: ['']
 
   cdash:
     build-group: Spack Tutorial

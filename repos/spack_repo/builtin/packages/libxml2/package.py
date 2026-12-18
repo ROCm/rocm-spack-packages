@@ -66,7 +66,6 @@ class Libxml2(AutotoolsPackage, CMakePackage, NMakePackage):
     with when("+python"):
         extends("python")
         depends_on("python+shared~libxml2")
-        depends_on("doxygen", type="build", when="@2.15:")
 
     # XML Conformance Test Suites
     # See https://www.w3.org/XML/Test/ for information
@@ -228,13 +227,18 @@ class AutotoolsBuilder(AnyBuilder, autotools.AutotoolsBuilder):
     def configure_args(self):
         spec = self.spec
 
-        args = ["--with-iconv={0}".format(self._iconv_option())]
-
-        if spec.satisfies("@:2.14"):
-            args.append("--with-lzma={0}".format(spec["xz"].prefix))
+        args = [
+            "--with-lzma={0}".format(spec["xz"].prefix),
+            "--with-iconv={0}".format(self._iconv_option()),
+        ]
 
         if spec.satisfies("+python"):
-            args.extend(["--with-python", "PYTHON={0}".format(spec["python"].command.path)])
+            args.extend(
+                [
+                    "--with-python={0}".format(spec["python"].home),
+                    "--with-python-install-dir={0}".format(python_platlib),
+                ]
+            )
         else:
             args.append("--without-python")
 
@@ -257,8 +261,6 @@ class CMakeBuilder(AnyBuilder, cmake.CMakeBuilder):
             self.define("LIBXML2_WITH_ZLIB", True),
             self.define("LIBXML2_WITH_TESTS", True),
         ]
-        if self.spec.satisfies("+python"):
-            args.append(self.define("LIBXML2_PYTHON_INSTALL_DIR", python_platlib))
         return args
 
 

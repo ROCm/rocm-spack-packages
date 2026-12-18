@@ -241,16 +241,19 @@ class Ncurses(AutotoolsPackage, GNUMirrorPackage):
     @property
     def libs(self):
         nowide, wide = self.query_parameter_options()
-        if not nowide and not wide:
-            wide = True  # default to wide if not specified
+        if not (nowide or wide):
+            # default (both)
+            nowide = True
+            wide = True
 
         libs = ["libncurses"]
-        if self.spec.satisfies("+termlib"):
+        if "+termlib" in self.spec:
             libs.append("libtinfo")
+        wlibs = [lib + "w" for lib in libs]
 
         libraries = []
         if nowide:
             libraries.extend(libs)
         if wide:
-            libraries.extend([lib + "w" for lib in libs])
+            libraries.extend(wlibs)
         return find_libraries(libraries, root=self.prefix, recursive=True)

@@ -31,14 +31,10 @@ class PerlXmlParser(PerlPackage):
         # provides LWP::UserAgent
         depends_on("perl-libwww-perl", when="@:2.47")
 
-    def setup_build_environment(self, env: EnvironmentModifications) -> None:
-        # Devel::CheckLib runs a test program built with $Config{cc}, without rpaths
-        env.prepend_path("LD_LIBRARY_PATH", self.spec["expat"].libs.directories[0])
-
     def configure_args(self):
         args = []
 
-        p = self.spec["expat"].libs.directories[0]
+        p = self.spec["expat"].prefix.lib
         args.append(f"EXPATLIBPATH={p}")
         p = self.spec["expat"].prefix.include
         args.append(f"EXPATINCPATH={p}")

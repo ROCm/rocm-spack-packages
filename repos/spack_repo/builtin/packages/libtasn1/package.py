@@ -34,7 +34,6 @@ class Libtasn1(Package, GNUMirrorPackage):
 
     depends_on("c", type="build")  # generated
     depends_on("gmake", type="build")
-    depends_on("findutils", type="build")
 
     def install(self, spec, prefix):
         configure(
