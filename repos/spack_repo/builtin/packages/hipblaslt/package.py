@@ -29,6 +29,7 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
         ("7.2.3", "https://github.com/ROCm/rocm-libraries/archive/rocm-{0}.tar.gz"),
         (None, "https://github.com/ROCm/rocm-libraries/archive/refs/tags/therock-{1}.{2}.tar.gz"),
     ]
+    version("develop", branch="develop", commit="37f616f6a510930a78418301d640c0f868be4570")
     version("10.0.0", sha256="eb7f255d6627d3cfb312a7bcf41d701517ecaeac88382b56f2bde8d4947ea592")
     version("7.14.0", sha256="7bd30a64e1ac823861db07d9fe115256a16f02c527de49a6ecbdbbcb4018c0d8")
     version("7.13.0", sha256="ae19ac6c8a86d0e1685d937409390506fa0f80f3cb82ea3e3b76071898c25771")
@@ -125,6 +126,7 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
         "7.13.0",
         "7.14.0",
         "10.0.0",
+        "develop",
     ]:
         depends_on(f"hip@{ver}", when=f"@{ver}")
         depends_on(f"llvm-amdgpu@{ver}", when=f"@{ver}")
@@ -152,6 +154,7 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
         "7.13.0",
         "7.14.0",
         "10.0.0",
+        "develop",
     ]:
         depends_on(f"hipblas-common@{ver}", when=f"@{ver}")
         depends_on(f"rocm-smi-lib@{ver}", when=f"@{ver}")
@@ -171,6 +174,7 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
         "7.13.0",
         "7.14.0",
         "10.0.0",
+        "develop",
     ]:
         depends_on(f"roctracer-dev@{ver}", when=f"@{ver}")
 
@@ -312,6 +316,7 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
                 "shared/rocroller/CMakeLists.txt",
                 string=True,
             )
+        if self.spec.satisfies("@7.1:"):
             yaml_path = os.path.join(self.spec["py-pyyaml"].prefix, purelib)
             packaging_path = os.path.join(self.spec["py-packaging"].prefix, purelib)
             msgpack_path = os.path.join(self.spec["py-msgpack"].prefix, purelib)
@@ -329,6 +334,22 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
                     ":".join(["${PROJECT_BINARY_DIR}/lib", joblib_path]),
                     "projects/hipblaslt/tensilelite/CMakeLists.txt",
                     "projects/hipblaslt/tensilelite/Tensile/cmake/TensileConfig.cmake",
+                    string=True,
+                )
+            else:
+                # Versions past 7.14 generate the TensileLogic/TensileCreateLibrary
+                # invocation via create_device_library()'s hipblaslt_make_python_command(),
+                # which only puts the TensileLite source and _rocisa build dirs on
+                # PYTHONPATH. Without the site-packages dirs for the py-joblib,
+                # py-pyyaml, py-packaging and py-msgpack dependencies, importing
+                # tensilelite.Common.Parallel fails with
+                # "ModuleNotFoundError: No module named 'joblib'".
+                filter_file(
+                    'set(_python_path_dirs "${_codegen_dir}")',
+                    "set(_python_path_dirs \"${{_codegen_dir}}\" \"{0}\" \"{1}\" \"{2}\" \"{3}\")".format(
+                        joblib_path, yaml_path, packaging_path, msgpack_path
+                    ),
+                    "projects/hipblaslt/tensilelite/cmake/hipblaslt_codegen.cmake",
                     string=True,
                 )
 
@@ -412,4 +433,13 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
             args.append(self.define("BUILD_CLIENTS_TESTS", self.run_tests))
         if self.spec.satisfies("@7.1: %gcc@8.0:8.9"):
             args.append(self.define("HIPBLASLT_ENABLE_ROCROLLER", "False"))
+        if not self.spec.satisfies("@:7.14"):
+            # Left unset, TensileLogic/TensileCreateLibrary default their
+            # internal joblib worker pool to os.cpu_count(), which on a
+            # many-core machine spawns far more workers than the configured
+            # make parallelism expects to run alongside. Those workers plus
+            # the concurrent rocroller C++ compile jobs (each multiple GB)
+            # can exceed available RAM and get OOM-killed. Cap it at the
+            # same parallelism spack is already using for the C++ build.
+            args.append(self.define("TENSILELITE_BUILD_PARALLEL_LEVEL", make_jobs))
         return args
