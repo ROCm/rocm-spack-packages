@@ -125,7 +125,8 @@ class Rccl(ROCmLibrary, CMakePackage):
     patch("memory-3231.patch", when="@7.1:7.2")
 
     # https://github.com/ROCm/rocm-systems/pull/8704
-    patch("rocm-core-8704.patch", when="@7.14:")
+    # Already merged into the develop branch, so the patch no longer applies there.
+    patch("rocm-core-8704.patch", when="@7.14:10.0.0")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
@@ -212,7 +213,12 @@ class Rccl(ROCmLibrary, CMakePackage):
         return ver
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
-        env.set("CXX", self.spec["hip"].hipcc)
+        if self.spec.satisfies("@develop"):
+            # The develop branch's CMakeLists.txt dropped support for building
+            # with the hipcc wrapper and now requires amdclang++ directly.
+            env.set("CXX", f"{self.spec['llvm-amdgpu'].prefix}/bin/amdclang++")
+        else:
+            env.set("CXX", self.spec["hip"].hipcc)
         env.set("ROCMCORE_PATH", self.spec["rocm-core"].prefix)
         if self.spec.satisfies("+asan"):
             env.set("ASAN_OPTIONS", "detect_leaks=0")

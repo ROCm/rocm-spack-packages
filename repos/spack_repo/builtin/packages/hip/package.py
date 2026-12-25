@@ -90,6 +90,8 @@ class Hip(ROCmLibrary, CMakePackage):
         # do not.
         depends_on("gl@4.5:")
         depends_on("py-cppheaderparser", type="build")
+        # hip_prof_gen.py switched from CppHeaderParser to cxxheaderparser
+        depends_on("py-cxxheaderparser", type="build", when="@develop")
         depends_on("libx11", when="+asan")
         depends_on("xproto", when="+asan")
         depends_on("numactl")  # required by rocr-runtime

@@ -336,6 +336,22 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
                     "projects/hipblaslt/tensilelite/Tensile/cmake/TensileConfig.cmake",
                     string=True,
                 )
+            else:
+                # Versions past 7.14 generate the TensileLogic/TensileCreateLibrary
+                # invocation via create_device_library()'s hipblaslt_make_python_command(),
+                # which only puts the TensileLite source and _rocisa build dirs on
+                # PYTHONPATH. Without the site-packages dirs for the py-joblib,
+                # py-pyyaml, py-packaging and py-msgpack dependencies, importing
+                # tensilelite.Common.Parallel fails with
+                # "ModuleNotFoundError: No module named 'joblib'".
+                filter_file(
+                    'set(_python_path_dirs "${_codegen_dir}")',
+                    "set(_python_path_dirs \"${{_codegen_dir}}\" \"{0}\" \"{1}\" \"{2}\" \"{3}\")".format(
+                        joblib_path, yaml_path, packaging_path, msgpack_path
+                    ),
+                    "projects/hipblaslt/tensilelite/cmake/hipblaslt_codegen.cmake",
+                    string=True,
+                )
 
     @classmethod
     def determine_version(cls, lib):
@@ -417,4 +433,13 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
             args.append(self.define("BUILD_CLIENTS_TESTS", self.run_tests))
         if self.spec.satisfies("@7.1: %gcc@8.0:8.9"):
             args.append(self.define("HIPBLASLT_ENABLE_ROCROLLER", "False"))
+        if not self.spec.satisfies("@:7.14"):
+            # Left unset, TensileLogic/TensileCreateLibrary default their
+            # internal joblib worker pool to os.cpu_count(), which on a
+            # many-core machine spawns far more workers than the configured
+            # make parallelism expects to run alongside. Those workers plus
+            # the concurrent rocroller C++ compile jobs (each multiple GB)
+            # can exceed available RAM and get OOM-killed. Cap it at the
+            # same parallelism spack is already using for the C++ build.
+            args.append(self.define("TENSILELITE_BUILD_PARALLEL_LEVEL", make_jobs))
         return args
